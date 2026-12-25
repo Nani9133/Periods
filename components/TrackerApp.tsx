@@ -30,8 +30,17 @@ import {
   ensureNotificationPermission,
   showReminder,
 } from "@/lib/notify"
+import {
+  clearSession,
+  loadSession,
+  saveSession,
+  type GoogleSession,
+} from "@/lib/auth"
 import { exportState, importState, loadState, saveState } from "@/lib/storage"
 import type { DayKind, Flow, TrackerState } from "@/lib/types"
+
+import { disableGoogleAutoSelect } from "./GoogleSignInButton"
+import { LoginPage } from "./LoginPage"
 
 type Tab = "today" | "calendar" | "log" | "alerts" | "more"
 
@@ -71,6 +80,51 @@ function useIsClient() {
 
 export function TrackerApp() {
   const isClient = useIsClient()
+  const [session, setSession] = useState<GoogleSession | null | undefined>(undefined)
+
+  if (isClient && session === undefined) {
+    setSession(loadSession())
+  }
+
+  if (session === undefined) {
+    return (
+      <main className="app-shell">
+        <p className="muted">Loading Periods…</p>
+      </main>
+    )
+  }
+
+  if (!session) {
+    return (
+      <LoginPage
+        onSignedIn={(next) => {
+          saveSession(next)
+          setSession(next)
+        }}
+      />
+    )
+  }
+
+  return (
+    <SignedInTracker
+      session={session}
+      onSignOut={() => {
+        clearSession()
+        disableGoogleAutoSelect()
+        setSession(null)
+      }}
+    />
+  )
+}
+
+function SignedInTracker({
+  session,
+  onSignOut,
+}: {
+  session: GoogleSession
+  onSignOut: () => void
+}) {
+  const isClient = useIsClient()
   const [state, setState] = useState<TrackerState | null>(null)
   const [tab, setTab] = useState<Tab>("today")
   const [today, setToday] = useState(todayISO)
@@ -89,7 +143,8 @@ export function TrackerApp() {
   )
 
   if (isClient && state === null) {
-    const loaded = loadState()
+    const loaded = loadState(session.sub)
+    if (!loaded.displayName && session.name) loaded.displayName = session.name
     setState(loaded)
     setSetupName(loaded.displayName)
     setSetupCycle(loaded.typicalCycleLength)
@@ -104,8 +159,8 @@ export function TrackerApp() {
 
   useEffect(() => {
     if (!state) return
-    saveState(state)
-  }, [state])
+    saveState(state, session.sub)
+  }, [state, session.sub])
 
   useEffect(() => {
     const tick = () => setToday(todayISO())
@@ -467,6 +522,22 @@ export function TrackerApp() {
       {tab === "more" && (
         <section>
           <h1 style={{ marginTop: 0 }}>Settings</h1>
+          <div className="card account" style={{ padding: 16, marginBottom: 12 }}>
+            {session.picture ? (
+              // Google profile photos are remote and already sized for this chip.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={session.picture} alt="" width={40} height={40} referrerPolicy="no-referrer" />
+            ) : (
+              <div className="account-fallback">{(session.name || session.email).slice(0, 1).toUpperCase()}</div>
+            )}
+            <div>
+              <strong>{session.name || "Google account"}</strong>
+              <p className="muted" style={{ margin: "4px 0 0", fontSize: 13 }}>{session.email}</p>
+            </div>
+          </div>
+          <button className="secondary" type="button" onClick={onSignOut} style={{ width: "100%", marginBottom: 12 }}>
+            Sign out
+          </button>
           <div className="card" style={{ padding: 16, display: "grid", gap: 12 }}>
             <label>
               <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>Name</div>

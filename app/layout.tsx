@@ -27,6 +27,7 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
   },
+  referrer: "strict-origin-when-cross-origin",
 }
 
 export const viewport: Viewport = {
