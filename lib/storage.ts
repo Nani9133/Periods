@@ -2,10 +2,15 @@ import { emptyState } from "./cycle"
 import { isISODate } from "./dates"
 import type { TrackerState } from "./types"
 
-const STORAGE_KEY = "luna-cycle-v1"
+const LEGACY_KEY = "luna-cycle-v1"
+const MIGRATED_KEY = "periods-legacy-migrated"
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
+}
+
+export function storageKey(userId: string): string {
+  return `periods-cycle-v1:${userId}`
 }
 
 export function normalizeState(raw: unknown): TrackerState {
@@ -81,19 +86,35 @@ export function normalizeState(raw: unknown): TrackerState {
   }
 }
 
-export function loadState(): TrackerState {
+function readKey(key: string): TrackerState | null {
+  const raw = window.localStorage.getItem(key)
+  if (!raw) return null
+  return normalizeState(JSON.parse(raw))
+}
+
+export function loadState(userId: string): TrackerState {
   if (typeof window === "undefined") return emptyState()
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return emptyState()
-    return normalizeState(JSON.parse(raw))
+    const saved = readKey(storageKey(userId))
+    if (saved) return saved
+
+    const alreadyMigrated = window.localStorage.getItem(MIGRATED_KEY) === "1"
+    if (!alreadyMigrated) {
+      const legacy = readKey(LEGACY_KEY)
+      if (legacy) {
+        window.localStorage.setItem(storageKey(userId), JSON.stringify(legacy))
+        window.localStorage.setItem(MIGRATED_KEY, "1")
+        return legacy
+      }
+    }
+    return emptyState()
   } catch {
     return emptyState()
   }
 }
 
-export function saveState(state: TrackerState): void {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+export function saveState(state: TrackerState, userId: string): void {
+  window.localStorage.setItem(storageKey(userId), JSON.stringify(state))
 }
 
 export function exportState(state: TrackerState): string {
@@ -104,4 +125,4 @@ export function importState(text: string): TrackerState {
   return normalizeState(JSON.parse(text))
 }
 
-export { STORAGE_KEY }
+export { LEGACY_KEY, MIGRATED_KEY }

@@ -208,6 +208,54 @@ textarea {
   gap: 6px;
 }
 
+.login-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 32px;
+}
+
+.google-button {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.google-fallback {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink);
+  font-weight: 700;
+  padding: 12px 16px;
+}
+
+.google-fallback:disabled {
+  opacity: 0.7;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account img,
+.account-fallback {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.account-fallback {
+  display: grid;
+  place-items: center;
+  background: var(--rose-soft);
+  color: var(--rose);
+  font-weight: 800;
+}
+
 .dot {
   width: 10px;
   height: 10px;

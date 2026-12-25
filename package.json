@@ -7,7 +7,7 @@
     "build": "next build",
     "preview": "npx --yes serve out -p 43149",
     "lint": "eslint",
-    "test": "tsx --test lib/cycle.test.ts"
+    "test": "tsx --test lib/cycle.test.ts lib/auth.test.ts lib/storage.test.ts"
   },
   "dependencies": {
     "next": "16.3.5",
