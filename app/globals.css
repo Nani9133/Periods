@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6efe9;
+  --bg-deep: #efe4db;
+  --card: #fffaf7;
+  --ink: #2b2226;
+  --muted: #7a656c;
+  --line: #eadfd6;
+  --rose: #b5446e;
+  --rose-soft: #f8e4ec;
+  --teal: #1f7a6e;
+  --teal-soft: #dcefeb;
+  --gold: #c4842a;
+  --gold-soft: #f8ead3;
+  --luteal: #6d5b8c;
+  --luteal-soft: #ece6f4;
+  --shadow: 0 18px 40px rgba(80, 42, 54, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top, #fff7f2 0%, var(--bg) 42%, #f3e7df 100%);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.app-shell {
+  width: min(440px, 100%);
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 18px 16px 120px;
+}
+
+.notice {
+  position: sticky;
+  top: 12px;
+  z-index: 2;
+  margin-top: 14px;
+}
+
+.month-nav {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.month-nav h1 {
+  margin: 0;
+  font-size: 24px;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.chip[data-on="true"] {
+  background: var(--rose-soft);
+  border-color: #e7b7c8;
+  color: var(--rose);
+}
+
+.nav {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 24px));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 8px;
+  background: rgba(255, 250, 247, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.nav button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 16px;
+  padding: 8px 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nav button[data-on="true"] {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.day {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.day[data-kind="period"] {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.day[data-kind="fertile"] {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.day[data-kind="ovulation"] {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.day[data-kind="luteal"] {
+  background: var(--luteal-soft);
+  color: var(--luteal);
+}
+
+.day[data-today="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.day[data-selected="true"] {
+  box-shadow: inset 0 0 0 2px var(--rose);
+}
+
+.primary {
+  border: 0;
+  border-radius: 16px;
+  background: var(--rose);
+  color: white;
+  font-weight: 700;
+  padding: 13px 16px;
+}
+
+.secondary {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  color: var(--ink);
+  font-weight: 700;
+  padding: 13px 16px;
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  padding: 12px 14px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
